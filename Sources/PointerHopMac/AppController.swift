@@ -6,7 +6,7 @@ import PointerHopCore
 final class AppController: NSObject, NSMenuDelegate {
   private enum TriggerState {
     case idle
-    case waitingForModifierHold(GlobalShortcut)
+    case waitingForHold(GlobalShortcut)
     case selecting(GlobalShortcut)
   }
 
@@ -22,7 +22,7 @@ final class AppController: NSObject, NSMenuDelegate {
   private var permissionItem: NSMenuItem?
   private var shortcutItem: NSMenuItem?
   private var permissionTimer: Timer?
-  private var modifierHoldWorkItem: DispatchWorkItem?
+  private var holdWorkItem: DispatchWorkItem?
   private var state: TriggerState = .idle
   private var suppressedKeyUps: Set<UInt16> = []
   private var observers: [NSObjectProtocol] = []
@@ -59,7 +59,7 @@ final class AppController: NSObject, NSMenuDelegate {
 
     let menu = NSMenu()
     menu.delegate = self
-    let shortcutItem = NSMenuItem(title: "Shortcut", action: nil, keyEquivalent: "")
+    let shortcutItem = NSMenuItem(title: "Trigger key", action: nil, keyEquivalent: "")
     shortcutItem.isEnabled = false
     menu.addItem(shortcutItem)
     menu.addItem(
@@ -179,28 +179,42 @@ final class AppController: NSObject, NSMenuDelegate {
   }
 
   private func handleFlagsChanged(_ event: CGEvent) -> Bool {
-    let modifiers = event.flags.rawValue
     let shortcut = settings.shortcut
+    guard shortcut.isModifierKey else { return false }
+
+    let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
+    guard shortcut.matches(keyCode: keyCode) else { return false }
+    let isPressed = shortcut.isPressed(
+      eventKeyCode: keyCode,
+      eventModifiers: event.flags.rawValue
+    )
 
     switch state {
-    case .idle where shortcut.isModifierOnly && shortcut.matchesModifiers(modifiers):
-      scheduleModifierHold(shortcut)
+    case .idle where isPressed:
+      scheduleHold(shortcut)
 
-    case .waitingForModifierHold(let pending) where !pending.matchesModifiers(modifiers):
-      cancelModifierHold()
+    case .waitingForHold where !isPressed:
+      cancelHold()
 
-    case .selecting(let active) where !active.matchesModifiers(modifiers):
+    case .selecting where !isPressed:
       cancelSelection()
 
     default:
       break
     }
-    return false
+    return true
   }
 
   private func handleKeyDown(_ event: CGEvent) -> Bool {
     let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
-    if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return false }
+    let shortcut = settings.shortcut
+
+    if !shortcut.isModifierKey && shortcut.matches(keyCode: keyCode) {
+      if case .idle = state {
+        scheduleHold(shortcut)
+      }
+      return true
+    }
 
     switch state {
     case .selecting:
@@ -215,15 +229,10 @@ final class AppController: NSObject, NSMenuDelegate {
         return true
       }
 
-    case .idle:
-      let shortcut = settings.shortcut
-      if shortcut.matches(keyCode: keyCode, modifiers: event.flags.rawValue) {
-        suppressedKeyUps.insert(keyCode)
-        beginSelection(shortcut)
-        return true
-      }
+      suppressedKeyUps.insert(keyCode)
+      return true
 
-    case .waitingForModifierHold:
+    case .idle, .waitingForHold:
       break
     }
     return false
@@ -233,39 +242,47 @@ final class AppController: NSObject, NSMenuDelegate {
     let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
     if suppressedKeyUps.remove(keyCode) != nil { return true }
 
-    if case .selecting(let shortcut) = state, shortcut.keyCode == keyCode {
-      cancelSelection()
+    let shortcut = settings.shortcut
+    if !shortcut.isModifierKey && shortcut.matches(keyCode: keyCode) {
+      switch state {
+      case .waitingForHold:
+        cancelHold()
+      case .selecting:
+        cancelSelection()
+      case .idle:
+        break
+      }
       return true
     }
     return false
   }
 
-  private func scheduleModifierHold(_ shortcut: GlobalShortcut) {
-    cancelModifierHold()
-    state = .waitingForModifierHold(shortcut)
+  private func scheduleHold(_ shortcut: GlobalShortcut) {
+    cancelHold()
+    state = .waitingForHold(shortcut)
     let work = DispatchWorkItem { [weak self] in
       guard let self else { return }
       MainActor.assumeIsolated {
-        guard case .waitingForModifierHold(let pending) = self.state,
+        guard case .waitingForHold(let pending) = self.state,
           pending == shortcut
         else { return }
         self.beginSelection(shortcut)
       }
     }
-    modifierHoldWorkItem = work
+    holdWorkItem = work
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
   }
 
-  private func cancelModifierHold() {
-    modifierHoldWorkItem?.cancel()
-    modifierHoldWorkItem = nil
-    if case .waitingForModifierHold = state { state = .idle }
+  private func cancelHold() {
+    holdWorkItem?.cancel()
+    holdWorkItem = nil
+    if case .waitingForHold = state { state = .idle }
   }
 
   private func beginSelection(_ shortcut: GlobalShortcut) {
-    modifierHoldWorkItem?.cancel()
-    modifierHoldWorkItem = nil
-    displays.refresh()
+    holdWorkItem?.cancel()
+    holdWorkItem = nil
+    displays.refresh(excludingSelectionKeyCode: shortcut.keyCode)
     guard displays.targets.count > 1 else {
       state = .idle
       NSSound.beep()
@@ -292,13 +309,13 @@ final class AppController: NSObject, NSMenuDelegate {
   }
 
   private func cancelSelection() {
-    cancelModifierHold()
+    cancelHold()
     overlays.hide()
     state = .idle
   }
 
   private func updateMenuState() {
-    shortcutItem?.title = "Shortcut: \(ShortcutFormatter.string(for: settings.shortcut))"
+    shortcutItem?.title = "Hold: \(ShortcutFormatter.string(for: settings.shortcut))"
     if AccessibilityPermission.isGranted {
       permissionItem?.title = "Accessibility: Granted"
       permissionItem?.isEnabled = false

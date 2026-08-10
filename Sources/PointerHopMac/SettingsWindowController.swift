@@ -55,11 +55,11 @@ final class SettingsWindowController: NSWindowController {
 
     let description = NSTextField(
       wrappingLabelWithString:
-        "Hold the shortcut, then press the label shown on the destination display. PointerHop restores the last pointer position and activates its frontmost window."
+        "Hold one trigger key, then press the label shown on the destination display. PointerHop restores the last pointer position and activates its frontmost window. The trigger key is reserved while PointerHop is running."
     )
     description.textColor = .secondaryLabelColor
 
-    let shortcutLabel = NSTextField(labelWithString: "Global shortcut")
+    let shortcutLabel = NSTextField(labelWithString: "Hold trigger key")
     shortcutLabel.font = .systemFont(ofSize: 13, weight: .medium)
     recorder.onChange = { [weak self] shortcut in
       self?.settings.shortcut = shortcut
@@ -72,7 +72,7 @@ final class SettingsWindowController: NSWindowController {
     launchAtLoginButton.action = #selector(toggleLaunchAtLogin)
 
     let resetButton = NSButton(
-      title: "Reset Shortcut", target: self, action: #selector(resetShortcut))
+      title: "Reset Trigger", target: self, action: #selector(resetShortcut))
 
     let shortcutRow = NSStackView(views: [shortcutLabel, recorder, resetButton])
     shortcutRow.orientation = .horizontal
@@ -125,10 +125,7 @@ final class SettingsWindowController: NSWindowController {
   }
 
   @objc private func resetShortcut() {
-    settings.shortcut = GlobalShortcut(
-      keyCode: 49,
-      modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask
-    )
+    settings.shortcut = .rightOption
     refresh()
   }
 }

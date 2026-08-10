@@ -1,29 +1,32 @@
 import CoreGraphics
+import Foundation
 import Testing
 
 @testable import PointerHopCore
 
-@Test func shortcutRequiresExactRelevantModifiers() {
-  let shortcut = GlobalShortcut(
-    keyCode: 49,
-    modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask
-  )
+@Test func rightOptionMatchesOnePhysicalModifierKey() {
+  let trigger = GlobalShortcut.rightOption
 
-  #expect(
-    shortcut.matches(
-      keyCode: 49,
-      modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask
-    ))
-  #expect(
-    !shortcut.matches(
-      keyCode: 49,
-      modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask | GlobalShortcut.shiftMask
-    ))
-  #expect(
-    !shortcut.matches(
-      keyCode: 36,
-      modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask
-    ))
+  #expect(trigger.isModifierKey)
+  #expect(trigger.matches(keyCode: 61))
+  #expect(!trigger.matches(keyCode: 58))
+  #expect(trigger.isPressed(eventKeyCode: 61, eventModifiers: GlobalShortcut.optionMask))
+  #expect(!trigger.isPressed(eventKeyCode: 61, eventModifiers: 0))
+}
+
+@Test func ordinaryTriggerIsOneKeyWithoutModifiers() {
+  let trigger = GlobalShortcut(keyCode: 49)
+
+  #expect(!trigger.isModifierKey)
+  #expect(trigger.isSingleKeyConfiguration)
+  #expect(trigger.matches(keyCode: 49))
+}
+
+@Test func legacyKeyCombinationIsRejectedAsSingleKeyConfiguration() throws {
+  let legacyData = Data(#"{"keyCode":49,"modifiers":786432}"#.utf8)
+  let legacyShortcut = try JSONDecoder().decode(GlobalShortcut.self, from: legacyData)
+
+  #expect(!legacyShortcut.isSingleKeyConfiguration)
 }
 
 @Test func geometryRoundTripsAcrossOffsetDisplay() {
@@ -47,4 +50,5 @@ import Testing
 @Test func labelsUseDigitsBeforeLetters() {
   #expect(DisplayLabels.labels(count: 3).map(\.title) == ["1", "2", "3"])
   #expect(DisplayLabels.labels(count: 10).last?.title == "A")
+  #expect(DisplayLabels.labels(count: 3, excludingKeyCode: 18).map(\.title) == ["2", "3", "4"])
 }

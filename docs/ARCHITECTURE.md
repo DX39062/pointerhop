@@ -8,20 +8,20 @@ PointerHop is split into a portable core and a small native macOS shell.
 CGEventTap
   ├─ pointer movement ──> PointerHistory
   └─ keyboard events ──> TriggerStateMachine
-                            ├─ hold shortcut ──> OverlayController
+                            ├─ hold trigger key ─> OverlayController
                             ├─ select label ──> CGWarpMouseCursorPosition
                             └─ cancel ────────> hide overlays
 
 DisplayManager ──> display UUID, geometry, order, and labels
 WindowActivator ─> visible CGWindow candidate + Accessibility focus
-SettingsStore ───> shortcut and normalized pointer history
+SettingsStore ───> trigger key and normalized pointer history
 ```
 
 ## PointerHopCore
 
 `PointerHopCore` contains behavior that does not depend on AppKit:
 
-- exact global shortcut matching;
+- exact physical trigger-key matching, including left/right modifiers;
 - display label assignment;
 - normalized coordinate conversion and bounds safety.
 
@@ -36,7 +36,7 @@ The macOS executable owns all privileged and platform-specific behavior:
 - `OverlayController` creates transparent, non-activating panels that participate in full-screen Spaces.
 - `PointerHistory` stores normalized positions by stable display UUID and batches UserDefaults writes.
 - `WindowActivator` finds the first normal, on-screen window intersecting the destination and raises the matching Accessibility window.
-- `SettingsWindowController` records shortcuts and manages Accessibility and launch-at-login state.
+- `SettingsWindowController` records one trigger key and manages Accessibility and launch-at-login state.
 
 ## Trigger state machine
 
@@ -46,7 +46,7 @@ The state machine has three states:
 - `waitingForModifierHold`
 - `selecting`
 
-Modifier-only shortcuts wait 150 ms before showing overlays. Key combinations show overlays immediately. Selection keys and their matching key-up events are consumed so they are not delivered to the previously focused application.
+Every trigger key must be held for 150 ms before showing overlays. The trigger key, selection keys, and their matching release events are consumed so they are not delivered to the previously focused application. If the chosen trigger overlaps a display-selection label, that label is skipped.
 
 ## Display and Space behavior
 

@@ -21,12 +21,10 @@ final class SettingsStore {
     get {
       guard
         let data = defaults.data(forKey: Key.shortcut),
-        let value = try? JSONDecoder().decode(GlobalShortcut.self, from: data)
+        let value = try? JSONDecoder().decode(GlobalShortcut.self, from: data),
+        value.isSingleKeyConfiguration
       else {
-        return GlobalShortcut(
-          keyCode: 49,
-          modifiers: GlobalShortcut.controlMask | GlobalShortcut.optionMask
-        )
+        return .rightOption
       }
       return value
     }

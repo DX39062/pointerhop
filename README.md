@@ -2,7 +2,7 @@
 
 PointerHop is a lightweight macOS menu bar utility for jumping the pointer between displays.
 
-Hold a configurable global shortcut, press the number shown on the destination display, and PointerHop will:
+Hold one configurable trigger key, press the number shown on the destination display, and PointerHop will:
 
 1. restore the last pointer position on that display;
 2. move the pointer there instantly; and
@@ -20,7 +20,8 @@ PointerHop is an early macOS MVP. It currently targets:
 ## Features
 
 - Menu bar only; no Dock icon.
-- Configurable keyboard shortcut, including modifier-only shortcuts.
+- Configurable single-key hold trigger, defaulting to Right Option.
+- Left and right modifier keys are treated as distinct physical buttons.
 - Lightweight non-interactive labels on every connected display.
 - Stable display identity across reconnects when macOS exposes a display UUID.
 - Normalized pointer history that survives resolution, scaling, rotation, and arrangement changes.
@@ -58,18 +59,18 @@ CODESIGN_IDENTITY="Developer ID Application: Example" ./Scripts/build-app.sh
 
 ## First launch
 
-PointerHop needs macOS Accessibility permission to listen for the configured shortcut, move the pointer, and activate another application's window.
+PointerHop needs macOS Accessibility permission to listen for the configured trigger key, move the pointer, and activate another application's window.
 
 1. Launch `dist/PointerHop.app`.
 2. Approve the Accessibility prompt.
 3. If required, enable PointerHop in **System Settings → Privacy & Security → Accessibility**.
-4. Use the default shortcut, **Control–Option–Space**, then press the number shown on the destination display.
+4. Hold the default trigger, **Right Option**, for about 150 ms, then press the number shown on the destination display.
 
 ## Architecture
 
 The repository separates portable, testable behavior from macOS APIs:
 
-- `PointerHopCore`: shortcuts, display labels, and coordinate normalization.
+- `PointerHopCore`: trigger-key matching, display labels, and coordinate normalization.
 - `PointerHopMac`: AppKit lifecycle, event taps, overlays, accessibility, and pointer movement.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.

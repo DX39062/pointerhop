@@ -23,9 +23,12 @@ public enum DisplayLabels {
     ("U", 32), ("I", 34), ("O", 31), ("P", 35),
   ]
 
-  public static func labels(count: Int) -> [DisplayLabel] {
+  public static func labels(count: Int, excludingKeyCode: UInt16? = nil) -> [DisplayLabel] {
     guard count > 0 else { return [] }
-    let source = count <= digits.count ? digits : digits + letters
+    let availableDigits = digits.filter { $0.1 != excludingKeyCode }
+    let availableLetters = letters.filter { $0.1 != excludingKeyCode }
+    let source =
+      count <= availableDigits.count ? availableDigits : availableDigits + availableLetters
     return source.prefix(count).map(DisplayLabel.init)
   }
 }

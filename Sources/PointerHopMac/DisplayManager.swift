@@ -19,7 +19,7 @@ final class DisplayManager {
     refresh()
   }
 
-  func refresh() {
+  func refresh(excludingSelectionKeyCode: UInt16? = nil) {
     let displays = NSScreen.screens.compactMap {
       screen -> (CGDirectDisplayID, String, NSScreen, CGRect)? in
       guard
@@ -37,7 +37,10 @@ final class DisplayManager {
       return $0.3.minY < $1.3.minY
     }
 
-    let labels = DisplayLabels.labels(count: displays.count)
+    let labels = DisplayLabels.labels(
+      count: displays.count,
+      excludingKeyCode: excludingSelectionKeyCode
+    )
     targets = zip(displays, labels).map { display, label in
       DisplayTarget(
         displayID: display.0,

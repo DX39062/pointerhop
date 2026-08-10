@@ -12,8 +12,6 @@ final class ShortcutRecorderControl: NSButton {
   var onChange: ((GlobalShortcut) -> Void)?
 
   private var eventMonitor: Any?
-  private var modifierCandidate: UInt64?
-
   init(shortcut: GlobalShortcut) {
     self.shortcut = shortcut
     super.init(frame: .zero)
@@ -29,8 +27,7 @@ final class ShortcutRecorderControl: NSButton {
 
   @objc private func beginRecording() {
     guard eventMonitor == nil else { return }
-    modifierCandidate = nil
-    title = "Press shortcut…"
+    title = "Press one key…"
     highlight(true)
     NotificationCenter.default.post(name: Self.recordingDidBegin, object: self)
 
@@ -50,18 +47,18 @@ final class ShortcutRecorderControl: NSButton {
         return nil
       }
       let value = GlobalShortcut(
-        keyCode: UInt16(event.keyCode),
-        modifiers: UInt64(event.modifierFlags.rawValue)
+        keyCode: UInt16(event.keyCode)
       )
       finishRecording(with: value)
       return nil
 
     case .flagsChanged:
-      let modifiers = UInt64(event.modifierFlags.rawValue) & GlobalShortcut.relevantModifierMask
-      if modifiers != 0 {
-        modifierCandidate = modifiers
-      } else if let modifierCandidate {
-        finishRecording(with: GlobalShortcut(keyCode: nil, modifiers: modifierCandidate))
+      let keyCode = UInt16(event.keyCode)
+      let modifierMask = GlobalShortcut.modifierMask(for: keyCode)
+      if modifierMask != 0,
+        UInt64(event.modifierFlags.rawValue) & modifierMask == modifierMask
+      {
+        finishRecording(with: GlobalShortcut(keyCode: keyCode))
       }
       return nil
 
@@ -75,7 +72,6 @@ final class ShortcutRecorderControl: NSButton {
       NSEvent.removeMonitor(eventMonitor)
       self.eventMonitor = nil
     }
-    modifierCandidate = nil
     highlight(false)
     if let newShortcut {
       shortcut = newShortcut
@@ -93,17 +89,7 @@ final class ShortcutRecorderControl: NSButton {
 
 enum ShortcutFormatter {
   static func string(for shortcut: GlobalShortcut) -> String {
-    var result = ""
-    if shortcut.modifiers & GlobalShortcut.controlMask != 0 { result += "⌃" }
-    if shortcut.modifiers & GlobalShortcut.optionMask != 0 { result += "⌥" }
-    if shortcut.modifiers & GlobalShortcut.shiftMask != 0 { result += "⇧" }
-    if shortcut.modifiers & GlobalShortcut.commandMask != 0 { result += "⌘" }
-    if shortcut.modifiers & GlobalShortcut.functionMask != 0 { result += "fn" }
-
-    if let keyCode = shortcut.keyCode {
-      result += keyName(for: keyCode)
-    }
-    return result.isEmpty ? "Record Shortcut" : result
+    keyName(for: shortcut.keyCode)
   }
 
   private static func keyName(for keyCode: UInt16) -> String {
@@ -114,7 +100,9 @@ enum ShortcutFormatter {
       23: "5", 24: "=", 25: "9", 26: "7", 27: "-", 28: "8", 29: "0",
       31: "O", 32: "U", 34: "I", 35: "P", 36: "↩", 37: "L", 38: "J",
       40: "K", 45: "N", 46: "M", 48: "⇥", 49: "Space", 51: "⌫",
-      53: "Esc", 123: "←", 124: "→", 125: "↓", 126: "↑",
+      53: "Esc", 54: "Right Command", 55: "Left Command", 56: "Left Shift",
+      58: "Left Option", 59: "Left Control", 60: "Right Shift", 61: "Right Option",
+      62: "Right Control", 63: "Fn", 123: "←", 124: "→", 125: "↓", 126: "↑",
     ]
     return names[keyCode] ?? "Key \(keyCode)"
   }
