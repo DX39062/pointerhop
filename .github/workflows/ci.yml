@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Format lint
+        run: xcrun swift-format lint --recursive Sources Tests Package.swift
+      - name: Validate localization resources
+        run: plutil -lint Support/Info.plist Support/zh-Hans.lproj/Localizable.strings Support/zh-Hans.lproj/InfoPlist.strings
+      - name: Test
+        run: swift test
+      - name: Release build
+        run: swift build -c release --arch arm64

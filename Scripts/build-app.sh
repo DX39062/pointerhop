@@ -1,0 +1,30 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+SCRIPT_DIRECTORY="${0:A:h}"
+PROJECT_DIRECTORY="${SCRIPT_DIRECTORY:h}"
+CONFIGURATION="${CONFIGURATION:-release}"
+APP_DIRECTORY="${PROJECT_DIRECTORY}/dist/PointerHop.app"
+CONTENTS_DIRECTORY="${APP_DIRECTORY}/Contents"
+MACOS_DIRECTORY="${CONTENTS_DIRECTORY}/MacOS"
+MODULE_CACHE_DIRECTORY="${PROJECT_DIRECTORY}/.build/module-cache"
+
+export CLANG_MODULE_CACHE_PATH="${MODULE_CACHE_DIRECTORY}"
+export SWIFTPM_MODULECACHE_OVERRIDE="${MODULE_CACHE_DIRECTORY}"
+
+cd "${PROJECT_DIRECTORY}"
+mkdir -p "${MODULE_CACHE_DIRECTORY}"
+swift build -c "${CONFIGURATION}" --arch arm64
+BIN_DIRECTORY="$(swift build -c "${CONFIGURATION}" --arch arm64 --show-bin-path)"
+
+rm -rf "${APP_DIRECTORY}"
+mkdir -p "${MACOS_DIRECTORY}" "${CONTENTS_DIRECTORY}/Resources"
+cp "${BIN_DIRECTORY}/PointerHop" "${MACOS_DIRECTORY}/PointerHop"
+cp "${PROJECT_DIRECTORY}/Support/Info.plist" "${CONTENTS_DIRECTORY}/Info.plist"
+cp -R "${PROJECT_DIRECTORY}/Support/zh-Hans.lproj" "${CONTENTS_DIRECTORY}/Resources/"
+
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
+codesign --force --options runtime --sign "${CODESIGN_IDENTITY}" "${APP_DIRECTORY}"
+
+echo "Built ${APP_DIRECTORY}"

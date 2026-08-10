@@ -1,0 +1,32 @@
+"app.accessibility_description" = "PointerHop 鼠标跨屏工具";
+
+"menu.trigger_key" = "触发按键";
+"menu.settings" = "设置…";
+"menu.quit" = "退出 PointerHop";
+"menu.accessibility_granted" = "辅助功能权限：已授权";
+"menu.grant_accessibility" = "授予辅助功能权限…";
+"menu.hold_key_format" = "长按：%@";
+
+"settings.window_title" = "PointerHop 设置";
+"settings.heading" = "快速跳转到其他显示器";
+"settings.description" = "长按一个触发键，再按下目标显示器上显示的标识。PointerHop 会恢复该显示器上次的鼠标位置，并激活最前方的窗口。应用运行期间，触发键将由 PointerHop 接管。";
+"settings.hold_trigger_key" = "长按触发键";
+"settings.request_permission" = "请求权限";
+"settings.reset_trigger" = "重置触发键";
+"settings.launch_at_login" = "开机时启动";
+"settings.accessibility_granted" = "辅助功能权限已授予";
+"settings.accessibility_required" = "需要授予辅助功能权限";
+
+"recorder.press_one_key" = "请按下一个按键…";
+"key.space" = "空格键";
+"key.escape" = "Esc";
+"key.right_command" = "右 Command";
+"key.left_command" = "左 Command";
+"key.left_shift" = "左 Shift";
+"key.right_shift" = "右 Shift";
+"key.left_option" = "左 Option";
+"key.right_option" = "右 Option";
+"key.left_control" = "左 Control";
+"key.right_control" = "右 Control";
+"key.function" = "Fn";
+"key.unknown_format" = "按键 %@";
