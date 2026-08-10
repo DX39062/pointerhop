@@ -37,6 +37,7 @@ The macOS executable owns all privileged and platform-specific behavior:
 - `PointerHistory` stores normalized positions by stable display UUID and batches UserDefaults writes.
 - `WindowActivator` finds the first normal, on-screen window intersecting the destination and raises the matching Accessibility window.
 - `SettingsWindowController` records one trigger key and manages Accessibility and launch-at-login state.
+- `L10n` loads Simplified Chinese strings from the application bundle and keeps Chinese fallback values for direct SwiftPM execution.
 
 ## Trigger state machine
 

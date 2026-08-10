@@ -27,7 +27,7 @@ final class ShortcutRecorderControl: NSButton {
 
   @objc private func beginRecording() {
     guard eventMonitor == nil else { return }
-    title = "Press one key…"
+    title = L10n.recorderPressOneKey
     highlight(true)
     NotificationCenter.default.post(name: Self.recordingDidBegin, object: self)
 
@@ -99,11 +99,12 @@ enum ShortcutFormatter {
       16: "Y", 17: "T", 18: "1", 19: "2", 20: "3", 21: "4", 22: "6",
       23: "5", 24: "=", 25: "9", 26: "7", 27: "-", 28: "8", 29: "0",
       31: "O", 32: "U", 34: "I", 35: "P", 36: "↩", 37: "L", 38: "J",
-      40: "K", 45: "N", 46: "M", 48: "⇥", 49: "Space", 51: "⌫",
-      53: "Esc", 54: "Right Command", 55: "Left Command", 56: "Left Shift",
-      58: "Left Option", 59: "Left Control", 60: "Right Shift", 61: "Right Option",
-      62: "Right Control", 63: "Fn", 123: "←", 124: "→", 125: "↓", 126: "↑",
+      40: "K", 45: "N", 46: "M", 48: "⇥", 49: L10n.keySpace, 51: "⌫",
+      53: L10n.keyEscape, 54: L10n.keyRightCommand, 55: L10n.keyLeftCommand,
+      56: L10n.keyLeftShift, 58: L10n.keyLeftOption, 59: L10n.keyLeftControl,
+      60: L10n.keyRightShift, 61: L10n.keyRightOption, 62: L10n.keyRightControl,
+      63: L10n.keyFunction, 123: "←", 124: "→", 125: "↓", 126: "↑",
     ]
-    return names[keyCode] ?? "Key \(keyCode)"
+    return names[keyCode] ?? L10n.unknownKey(keyCode)
   }
 }

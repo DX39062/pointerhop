@@ -22,6 +22,7 @@ rm -rf "${APP_DIRECTORY}"
 mkdir -p "${MACOS_DIRECTORY}" "${CONTENTS_DIRECTORY}/Resources"
 cp "${BIN_DIRECTORY}/PointerHop" "${MACOS_DIRECTORY}/PointerHop"
 cp "${PROJECT_DIRECTORY}/Support/Info.plist" "${CONTENTS_DIRECTORY}/Info.plist"
+cp -R "${PROJECT_DIRECTORY}/Support/zh-Hans.lproj" "${CONTENTS_DIRECTORY}/Resources/"
 
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
 codesign --force --options runtime --sign "${CODESIGN_IDENTITY}" "${APP_DIRECTORY}"

@@ -53,24 +53,28 @@ final class AppController: NSObject, NSMenuDelegate {
       button.image =
         NSImage(
           systemSymbolName: "cursorarrow.motionlines",
-          accessibilityDescription: "PointerHop"
-        ) ?? NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: "PointerHop")
+          accessibilityDescription: L10n.appAccessibilityDescription
+        )
+        ?? NSImage(
+          systemSymbolName: "cursorarrow",
+          accessibilityDescription: L10n.appAccessibilityDescription
+        )
     }
 
     let menu = NSMenu()
     menu.delegate = self
-    let shortcutItem = NSMenuItem(title: "Trigger key", action: nil, keyEquivalent: "")
+    let shortcutItem = NSMenuItem(title: L10n.menuTriggerKey, action: nil, keyEquivalent: "")
     shortcutItem.isEnabled = false
     menu.addItem(shortcutItem)
     menu.addItem(
-      NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ","))
+      NSMenuItem(title: L10n.menuSettings, action: #selector(showSettings), keyEquivalent: ","))
     menu.addItem(.separator())
     let permissionItem = NSMenuItem(
       title: "", action: #selector(requestPermission), keyEquivalent: "")
     permissionItem.target = self
     menu.addItem(permissionItem)
     menu.addItem(.separator())
-    let quitItem = NSMenuItem(title: "Quit PointerHop", action: #selector(quit), keyEquivalent: "q")
+    let quitItem = NSMenuItem(title: L10n.menuQuit, action: #selector(quit), keyEquivalent: "q")
     quitItem.target = self
     menu.addItem(quitItem)
 
@@ -315,12 +319,12 @@ final class AppController: NSObject, NSMenuDelegate {
   }
 
   private func updateMenuState() {
-    shortcutItem?.title = "Hold: \(ShortcutFormatter.string(for: settings.shortcut))"
+    shortcutItem?.title = L10n.menuHold(keyName: ShortcutFormatter.string(for: settings.shortcut))
     if AccessibilityPermission.isGranted {
-      permissionItem?.title = "Accessibility: Granted"
+      permissionItem?.title = L10n.menuAccessibilityGranted
       permissionItem?.isEnabled = false
     } else {
-      permissionItem?.title = "Grant Accessibility Permission…"
+      permissionItem?.title = L10n.menuGrantAccessibility
       permissionItem?.isEnabled = true
     }
   }

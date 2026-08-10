@@ -7,7 +7,7 @@ final class SettingsWindowController: NSWindowController {
   private let settings: SettingsStore
   private let permissionLabel = NSTextField(labelWithString: "")
   private let launchAtLoginButton = NSButton(
-    checkboxWithTitle: "Launch at login", target: nil, action: nil)
+    checkboxWithTitle: L10n.settingsLaunchAtLogin, target: nil, action: nil)
   private let recorder: ShortcutRecorderControl
 
   init(settings: SettingsStore) {
@@ -20,7 +20,7 @@ final class SettingsWindowController: NSWindowController {
       backing: .buffered,
       defer: false
     )
-    window.title = "PointerHop Settings"
+    window.title = L10n.settingsWindowTitle
     window.isReleasedWhenClosed = false
     window.center()
     super.init(window: window)
@@ -41,8 +41,8 @@ final class SettingsWindowController: NSWindowController {
     recorder.shortcut = settings.shortcut
     permissionLabel.stringValue =
       AccessibilityPermission.isGranted
-      ? "Accessibility permission granted"
-      : "Accessibility permission required"
+      ? L10n.settingsAccessibilityGranted
+      : L10n.settingsAccessibilityRequired
     permissionLabel.textColor = AccessibilityPermission.isGranted ? .systemGreen : .systemOrange
     launchAtLoginButton.state = SMAppService.mainApp.status == .enabled ? .on : .off
   }
@@ -50,29 +50,34 @@ final class SettingsWindowController: NSWindowController {
   private func buildInterface() {
     guard let contentView = window?.contentView else { return }
 
-    let title = NSTextField(labelWithString: "Jump to another display")
+    let title = NSTextField(labelWithString: L10n.settingsHeading)
     title.font = .systemFont(ofSize: 20, weight: .semibold)
 
     let description = NSTextField(
-      wrappingLabelWithString:
-        "Hold one trigger key, then press the label shown on the destination display. PointerHop restores the last pointer position and activates its frontmost window. The trigger key is reserved while PointerHop is running."
+      wrappingLabelWithString: L10n.settingsDescription
     )
     description.textColor = .secondaryLabelColor
 
-    let shortcutLabel = NSTextField(labelWithString: "Hold trigger key")
+    let shortcutLabel = NSTextField(labelWithString: L10n.settingsHoldTriggerKey)
     shortcutLabel.font = .systemFont(ofSize: 13, weight: .medium)
     recorder.onChange = { [weak self] shortcut in
       self?.settings.shortcut = shortcut
     }
 
     let permissionButton = NSButton(
-      title: "Request Permission", target: self, action: #selector(requestPermission))
+      title: L10n.settingsRequestPermission,
+      target: self,
+      action: #selector(requestPermission)
+    )
 
     launchAtLoginButton.target = self
     launchAtLoginButton.action = #selector(toggleLaunchAtLogin)
 
     let resetButton = NSButton(
-      title: "Reset Trigger", target: self, action: #selector(resetShortcut))
+      title: L10n.settingsResetTrigger,
+      target: self,
+      action: #selector(resetShortcut)
+    )
 
     let shortcutRow = NSStackView(views: [shortcutLabel, recorder, resetButton])
     shortcutRow.orientation = .horizontal

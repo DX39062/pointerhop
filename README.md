@@ -15,6 +15,7 @@ PointerHop is an early macOS MVP. It currently targets:
 - macOS 15 or newer;
 - Apple Silicon;
 - native Swift and AppKit;
+- Simplified Chinese as the default interface language;
 - no network access, accounts, analytics, or runtime dependencies.
 
 ## Features

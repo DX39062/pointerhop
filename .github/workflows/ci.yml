@@ -17,6 +17,8 @@ jobs:
         run: swift --version
       - name: Format lint
         run: xcrun swift-format lint --recursive Sources Tests Package.swift
+      - name: Validate localization resources
+        run: plutil -lint Support/Info.plist Support/zh-Hans.lproj/Localizable.strings Support/zh-Hans.lproj/InfoPlist.strings
       - name: Test
         run: swift test
       - name: Release build
